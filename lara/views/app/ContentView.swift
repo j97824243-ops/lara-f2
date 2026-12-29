@@ -212,35 +212,42 @@ struct ContentView: View {
         Group {
             #if !DISABLE_REMOTECALL
             Section {
-                // init remotecall
-                LabeledContent(content: {
-                    if mgr.rcready {
-                        Image(systemName: "checkmark.circle")
-                    } else if mgr.rcrunning {
-                        HStack {
-                            Text("Running...")
-                            ProgressView()
-                        }
-                    } else if mgr.rcfailed {
-                        Image(systemName: "xmark.circle")
-                    }
-                }) {
-                    Button("Initalize RemoteCall", action: {
-                        mgr.rcinit(process: "SpringBoard", migbypass: false) { success in
-                            if success {
-                                mgr.logmsg("rc init succeeded!")
-                                let pid = mgr.rccall(name: "getpid")
-                                mgr.logmsg("remote getpid() returned: \(pid)")
-                            } else {
-                                mgr.logmsg("rc init failed")
-                                mgr.rcfailed = true
+                if ds_supports_kcall() {
+                    // init remotecall
+                    LabeledContent(content: {
+                        if mgr.rcready {
+                            Image(systemName: "checkmark.circle")
+                        } else if mgr.rcrunning {
+                            HStack {
+                                Text("Running...")
+                                ProgressView()
                             }
+                        } else if mgr.rcfailed {
+                            Image(systemName: "xmark.circle")
                         }
-                    })
-                    .disabled(!mgr.dsready || isdebugged() || mgr.rcrunning || mgr.rcready)
+                    }) {
+                        Button("Initalize RemoteCall", action: {
+                            mgr.rcinit(process: "SpringBoard", migbypass: false) { success in
+                                if success {
+                                    mgr.logmsg("rc init succeeded!")
+                                    let pid = mgr.rccall(name: "getpid")
+                                    mgr.logmsg("remote getpid() returned: \(pid)")
+                                } else {
+                                    mgr.logmsg("rc init failed")
+                                    mgr.rcfailed = true
+                                }
+                            }
+                        })
+                        .disabled(!mgr.dsready || isdebugged() || mgr.rcrunning || mgr.rcready)
+                    }
+                } else {
+                    Label("RemoteCall unavailable in this build", systemImage: "exclamationmark.triangle.fill")
+                    Text("This build's kernel backend explicitly disables kernel-call support. Run Exploit is a separate feature; RemoteCall cannot initialize with this backend.")
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
                 }
-                
-                // destroy remotecall
+
+                // Keep cleanup available if a session was created by an earlier compatible build.
                 if mgr.rcready {
                     Button("Destroy Remotecall", action: {
                         mgr.rcdestroy()
