@@ -934,6 +934,13 @@ final class laramgr: ObservableObject {
     
     #if !DISABLE_REMOTECALL
     func rcinit(process: String, migbypass: Bool = false, completion: ((Bool) -> Void)? = nil) {
+        guard ds_supports_kcall() else {
+            let reason = L("RemoteCall unavailable: this backend only provides data-only kernel read/write.")
+            rcLastError = reason
+            logmsg("(rc) initialization blocked: kernel-call support is disabled in this backend")
+            completion?(false)
+            return
+        }
         guard dsready, !rcready, !lifecycleTeardownInFlight, !rcrunning else {
             completion?(false)
             return
@@ -981,6 +988,12 @@ final class laramgr: ObservableObject {
     }
     
     func rcinitDaemon(serviceName: String, framework: String? = nil, process: String, migbypass: Bool = false, completion: ((RemoteCall?) -> Void)? = nil) {
+        guard ds_supports_kcall() else {
+            rcLastError = L("RemoteCall unavailable: this backend only provides data-only kernel read/write.")
+            logmsg("(rc) daemon initialization blocked: kernel-call support is disabled in this backend")
+            completion?(nil)
+            return
+        }
         guard dsready, let sbProc else {
             completion?(nil)
             return
