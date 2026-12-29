@@ -64,13 +64,12 @@ Cloudflare Worker/Pages edge at **https://lara-f2.pages.dev**:
 * **Data-only post-exploit** — with arbitrary 64-bit kernel R/W the app provides **VFS
   overwrite** (`vm_map_entry` protection patch), **SBX escape** (single-node sandbox extension
   relink, idempotent in-process), **Initialize System** (Hybrid mode runs VFS init then SBX
-  escape; VFS-only and SBX-only modes are also available), **RemoteCall** on SpringBoard over
-  the synthetic worker/socket carrier, the 27.0 namecache **File Manager**, **APFS**
+  escape; VFS-only and SBX-only modes are also available), the 27.0 namecache **File Manager**, **APFS**
   chown/mode, **App Decrypt** via `vm_map_copy` rewrite, **OTA/ScreenTime** through
   `disabled.plist` + VFS, and the upstream lara customization tweaks.
 * **Lifecycle / respring** — background/inactive/respring tears down the socket carrier and
-  RemoteCall synchronously and re-initializes cleanly on foreground; the respring overlay is
-  one-shot; repeated Initialize/SBX calls are idempotent in-process.
+  any active RemoteCall session synchronously, then re-initializes cleanly on foreground; the
+  respring overlay is one-shot; repeated Initialize/SBX calls are idempotent in-process.
 * **Stats page** — the Worker counts profile/index fetches in Cloudflare D1 and exposes
   human-readable **https://lara-f2.pages.dev/stats** and machine-readable
   **https://lara-f2.pages.dev/stats.json**.
@@ -101,10 +100,11 @@ Deep dives:
 * **Initialize System** (Hybrid, default) — VFS init followed by sandbox escape.
   Separate **VFS** (`Initialize VFS`) and **SBX** (`Escape Sandbox`) modes are available in
   Settings → Exploit.
-* **RemoteCall** — Initialize RemoteCall on SpringBoard; compiler-clone transport is selected
-  from the signed profile `ane_hwx_cpu_subtype` (subtypes 3/4 → `h12`/`h13` clone transport
-  enabled up front; subtypes 5–7 fall back to clone when direct load fails; 9/10/11 keep the
-  direct loader preferred). No machine/build string gates.
+* **RemoteCall compatibility** — RemoteCall source is retained, but this branch's
+  `ds_supports_kcall()` currently returns `false`. The UI reports this limitation and blocks
+  initialization rather than presenting a button that cannot succeed. Restoring RemoteCall
+  requires a separately validated kernel-call-capable backend; it is not enabled by this
+  data-only build.
 * **Guard rails** — no read-only memory writes, no kernel code execution, no launchd
   persistence. Panic/ASLR/crashproc and launchd stash paths return errors or log only.
 
