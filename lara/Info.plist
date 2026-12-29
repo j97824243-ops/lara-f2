@@ -9,7 +9,7 @@
 		<string>zh-Hant</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>lara-f2</string>
+	<string>Larp</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
@@ -20,7 +20,7 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.roooot.lara.actions</string>
+			<string>com.lumid.larp.actions</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>cyanide</string>

@@ -282,6 +282,8 @@ Third-party components retain their licenses under
 
 ---
 
+- **A19 / MTE compatibility (v1.1.4 candidate).** On wide-VA/MTE hardware with ANE subtype 10/11, the F2 path prefers the H17-retargeted templates used by the earlier working build; native H18 templates remain a fallback pending device validation.
+
 ## Disclaimer & authorized research
 
 This is **AI-generated security research** for coordinated disclosure. It targets only the
