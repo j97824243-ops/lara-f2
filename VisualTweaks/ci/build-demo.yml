@@ -1,0 +1,33 @@
+name: Build VisualTweaks demo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install project generator
+        run: command -v xcodegen >/dev/null || brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build standalone simulator application
+        run: |
+          xcodebuild -project VisualTweaksDemo.xcodeproj \
+            -scheme VisualTweaksDemo -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/VisualTweaksBuild" \
+            CODE_SIGNING_ALLOWED=NO build
+      - name: Package demo
+        run: |
+          ditto -c -k --keepParent \
+            "$RUNNER_TEMP/VisualTweaksBuild/Build/Products/Debug-iphonesimulator/VisualTweaksDemo.app" \
+            "$RUNNER_TEMP/VisualTweaksDemo.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VisualTweaks-simulator
+          path: ${{ runner.temp }}/VisualTweaksDemo.zip
+          if-no-files-found: error
