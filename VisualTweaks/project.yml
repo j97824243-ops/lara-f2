@@ -1,0 +1,28 @@
+name: VisualTweaksDemo
+options:
+  deploymentTarget:
+    iOS: "15.0"
+packages:
+  VisualTweaks:
+    path: .
+targets:
+  VisualTweaksDemo:
+    type: application
+    platform: iOS
+    sources:
+      - path: DemoApp
+    dependencies:
+      - package: VisualTweaks
+        product: VisualTweaks
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.visualtweaks.demo
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        SWIFT_VERSION: 5.0
+schemes:
+  VisualTweaksDemo:
+    build:
+      targets:
+        VisualTweaksDemo: all
